@@ -1,7 +1,8 @@
-# SPDX-FileCopyrightText: © 2023 Kevin Lu
+# SPDX-FileCopyrightText: © 2023–2026 Kevin Lu
 # SPDX-Licence-Identifier: AGPL-3.0-or-later
 from csv import writer
 import logging
+import re
 import sys
 from typing import Literal, Tuple, TYPE_CHECKING
 
@@ -11,6 +12,12 @@ from httpx import Client, Timeout
 
 if TYPE_CHECKING:
     from bs4 import Tag
+
+
+# The website HTML-escapes all markup inside card text and restores line breaks in the
+# browser (external/js/common.js on .text_linebreak elements), so they reach us as
+# literal text. Other literal <...> is left alone since card names like M∀LICE<P> use it
+LITERAL_BREAK = re.compile(r"<(?:br|hr)\s*/?>", re.IGNORECASE)
 
 
 def download_all(db: Literal["yugiohdb", "rushdb"], locale: str) -> str:
@@ -27,7 +34,7 @@ def download_all(db: Literal["yugiohdb", "rushdb"], locale: str) -> str:
 def replace_text_breaks(element: "Tag") -> str:
     for br in element.find_all("br"):
         br.replace_with("\n")
-    return element.text.strip()
+    return LITERAL_BREAK.sub("\n", element.text).strip()
 
 
 def parse_card_text(div: "Tag", with_pendulum: bool) -> Tuple[str, str, str, str | None]:
