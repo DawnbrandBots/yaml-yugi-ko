@@ -7,7 +7,7 @@ import sys
 from typing import Literal, Tuple, TYPE_CHECKING
 
 from bs4 import BeautifulSoup
-from httpx import Client, Timeout
+from httpx2 import Client, Timeout
 
 
 if TYPE_CHECKING:
