@@ -28,7 +28,7 @@ lxml==6.2.1
     # via -r requirements.in
 ruamel-yaml==0.18.17
     # via -r requirements.in
-soupsieve==4.1.4
+soupsieve==4.1.5
     # via beautifulsoup4
 truststore==0.10.5
     # via
